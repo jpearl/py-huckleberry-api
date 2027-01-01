@@ -37,6 +37,19 @@ class StrictModel(BaseModel):
     model_config = ConfigDict(extra="ignore", strict=True, populate_by_name=True, protected_namespaces=())
 
 
+class FirebaseHistoryRow(StrictModel):
+    """Base for saved history rows (`intervals`/`data` subcollections).
+
+    `entry_id` is not part of the stored payload: the `list_*` methods fill it in so a
+    row can be passed back to `update_entry()`, and it is never serialized. It is the
+    row's document id, or `{document_id}/{key}` for a row inside a batched `multi`
+    document.
+    """
+
+    entry_id: str | None = Field(default=None, exclude=True)
+    start: Number
+
+
 DiaperMode = Literal["pee", "poo", "both", "dry"]
 PooColor = Literal["yellow", "brown", "black", "green", "red", "gray"]
 PooConsistency = Literal["solid", "loose", "runny", "mucousy", "hard", "pebbles", "diarrhea"]
@@ -394,7 +407,7 @@ class FirebaseSleepDocumentData(StrictModel):
     prefs: FirebaseSleepPrefs | None = None
 
 
-class FirebaseSleepIntervalData(StrictModel):
+class FirebaseSleepIntervalData(FirebaseHistoryRow):
     """sleep/{child_uid}/intervals/{interval_id}.
 
     Sleep history rows are written to `intervals` subcollection (not root doc).
@@ -591,7 +604,7 @@ class FirebaseFeedDocumentData(StrictModel):
     prefs: FirebaseFeedPrefs | None = None
 
 
-class FirebaseBreastFeedIntervalData(StrictModel):
+class FirebaseBreastFeedIntervalData(FirebaseHistoryRow):
     """feed/{child_uid}/intervals breast-mode row.
 
     Interval ids are typically `{timestamp_ms}-{random_20_chars}`.
@@ -610,7 +623,7 @@ class FirebaseBreastFeedIntervalData(StrictModel):
     tz: str | None = None
 
 
-class FirebaseBottleFeedIntervalData(StrictModel):
+class FirebaseBottleFeedIntervalData(FirebaseHistoryRow):
     """feed/{child_uid}/intervals bottle-mode row.
 
     Uses `amount`/`units` field names, unlike prefs.lastBottle naming
@@ -632,7 +645,7 @@ class FirebaseBottleFeedIntervalData(StrictModel):
     tz: str | None = None
 
 
-class FirebaseSolidsFeedIntervalData(StrictModel):
+class FirebaseSolidsFeedIntervalData(FirebaseHistoryRow):
     """feed/{child_uid}/intervals solids-mode row.
 
     Solids history is stored in `feed/{child_uid}/intervals`.
@@ -687,7 +700,7 @@ class FirebaseDiaperQuantity(StrictModel):
     poo: Number | None = None
 
 
-class FirebaseDiaperData(StrictModel):
+class FirebaseDiaperData(FirebaseHistoryRow):
     """diaper/{child_uid}/intervals row.
 
     Diaper entries are instant events (pee/poo/both/dry), not timer sessions.
@@ -754,7 +767,7 @@ class FirebaseDiaperMultiContainer(StrictModel):
 # ---------------------------------------------------------------------------
 
 
-class FirebaseGrowthData(StrictModel):
+class FirebaseGrowthData(FirebaseHistoryRow):
     """health/{child_uid}/data growth entry payload.
 
     Live app history rows omit the `_id`, `type`, `isNight`, and
@@ -815,7 +828,7 @@ class FirebaseMedicationTypeDocument(StrictModel):
     lastTake: FirebaseMedicationTypeLastTake | None = None
 
 
-class FirebaseMedicationData(StrictModel):
+class FirebaseMedicationData(FirebaseHistoryRow):
     """health/{child_uid}/data medication entry payload.
 
     Health tracker writes medication rows to `health/{child_uid}/data`.
@@ -857,7 +870,7 @@ class FirebaseLastMedicationData(FirebaseMedicationData):
     multientry_key: str | None = None
 
 
-class FirebaseTemperatureData(StrictModel):
+class FirebaseTemperatureData(FirebaseHistoryRow):
     """health/{child_uid}/data temperature entry payload.
 
     Standalone app writes include amount, timestamps, units, and optional notes.
@@ -991,7 +1004,7 @@ class FirebasePumpDocumentData(StrictModel):
     prefs: FirebasePumpPrefs | None = None
 
 
-class FirebasePumpIntervalData(StrictModel):
+class FirebasePumpIntervalData(FirebaseHistoryRow):
     """pump/{child_uid}/intervals row.
 
     Pump tracker follows the common `intervals` subcollection convention.
@@ -1106,7 +1119,7 @@ class FirebaseActivityDocumentData(StrictModel):
     prefs: FirebaseActivityPrefs | None = None
 
 
-class FirebaseActivityIntervalData(StrictModel):
+class FirebaseActivityIntervalData(FirebaseHistoryRow):
     """activities/{child_uid}/intervals row.
 
     Activities tracker follows the common `intervals` subcollection convention.

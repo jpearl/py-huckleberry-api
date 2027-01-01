@@ -230,6 +230,19 @@ async def main() -> None:
   - `amount`: Optional; the app-compatible blank value is stored as `0.0`
   - `units`: `"ml"`, `"oz"`, `"tsp"`, or `"drops"`
 
+### Editing History
+- `await update_entry(child_uid, entry)` - Save changes to a row returned by any `list_*_intervals()` / `list_health_entries()` call and return the saved row
+  - Change the row's fields first; setting an optional field to `None` removes it
+  - Only the changed fields are written, and the tracker's `prefs.last*` summary is refreshed when needed
+  - Values use the stored units: `start` is epoch seconds and durations are seconds
+
+```python
+bottles = await api.list_feed_intervals(child_uid, start_time, end_time)
+bottle = next(row for row in bottles if row.mode == "bottle")
+bottle.amount = 150.0
+await api.update_entry(child_uid, bottle)
+```
+
 ### Real-time Listeners
 - `await setup_sleep_listener(child_uid, callback)` - Listen to sleep updates
 - `await setup_feed_listener(child_uid, callback)` - Listen to feeding updates
@@ -270,6 +283,7 @@ Modules prefixed with `_` are internal implementation. The supported surface is
 | `_account.py` | Child and user profile reads |
 | `_sleep.py`, `_feeding.py`, `_solids.py`, `_diaper.py`, `_health.py`, `_pump.py`, `_activity.py` | Tracker features |
 | `_history.py` | Date-range history queries |
+| `_edit.py` | Edits to saved history rows |
 | `_listeners.py` | Real-time snapshot listeners |
 | `_const.py`, `_common.py` | Constants and shared internals |
 

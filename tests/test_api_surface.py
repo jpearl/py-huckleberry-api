@@ -79,6 +79,7 @@ EXPECTED_PUBLIC_METHODS = {
     "stop_all_listeners",
     "switch_activity",
     "switch_nursing_side",
+    "update_entry",
 }
 
 
