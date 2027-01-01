@@ -9,6 +9,8 @@ from huckleberry_api.firebase_types import FirebaseBottleFeedIntervalData
 
 
 class _FakeDocument:
+    id = "row"
+
     def __init__(self, payload: dict[str, Any]) -> None:
         self._payload = payload
 

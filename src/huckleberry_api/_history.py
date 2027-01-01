@@ -69,6 +69,7 @@ class HistoryMixin(HuckleberryBase):
                     continue  # Skip multi-entry docs from this query
 
                 interval = FirebaseSleepIntervalData.model_validate(data)
+                interval.entry_id = doc.id
                 events.append(interval)
 
             # Query 2: Get multi-entry documents (can't filter by nested start field)
@@ -82,11 +83,12 @@ class HistoryMixin(HuckleberryBase):
                 container = FirebaseSleepMultiContainer.model_validate(data)
 
                 # Iterate through batched entries and filter by date
-                for entry in container.data.values():
+                for key, entry in container.data.items():
                     entry_start = entry.start
                     if not (start_timestamp <= entry_start < end_timestamp):
                         continue
 
+                    entry.entry_id = f"{doc.id}/{key}"
                     events.append(entry)
 
         except (GoogleAPICallError, ValidationError) as err:
@@ -136,6 +138,7 @@ class HistoryMixin(HuckleberryBase):
                 if feed_mode is None:
                     continue
 
+                interval.entry_id = doc.id
                 events.append(interval)
 
             # Query 2: Get multi-entry documents (can't filter by nested start field)
@@ -149,7 +152,7 @@ class HistoryMixin(HuckleberryBase):
                 container = FirebaseFeedMultiContainer.model_validate(data)
 
                 # Iterate through batched entries and filter by date
-                for entry in container.data.values():
+                for key, entry in container.data.items():
                     entry_start = entry.start
                     if not (start_timestamp <= entry_start < end_timestamp):
                         continue
@@ -158,6 +161,7 @@ class HistoryMixin(HuckleberryBase):
                     if feed_mode is None:
                         continue
 
+                    entry.entry_id = f"{doc.id}/{key}"
                     events.append(entry)
 
         except (GoogleAPICallError, ValidationError) as err:
@@ -203,6 +207,7 @@ class HistoryMixin(HuckleberryBase):
                     continue  # Skip multi-entry docs from this query
 
                 entry = FirebaseDiaperData.model_validate(data)
+                entry.entry_id = doc.id
                 events.append(entry)
 
             # Query 2: Get multi-entry documents (can't filter by nested start field)
@@ -216,11 +221,12 @@ class HistoryMixin(HuckleberryBase):
                 container = FirebaseDiaperMultiContainer.model_validate(data)
 
                 # Iterate through batched entries and filter by date
-                for entry in container.data.values():
+                for key, entry in container.data.items():
                     entry_start = entry.start
                     if not (start_timestamp <= entry_start < end_timestamp):
                         continue
 
+                    entry.entry_id = f"{doc.id}/{key}"
                     events.append(entry)
 
         except (GoogleAPICallError, ValidationError) as err:
@@ -267,6 +273,7 @@ class HistoryMixin(HuckleberryBase):
                     continue  # Skip multi-entry docs from this query
 
                 entry = _HEALTH_ENTRY_ADAPTER.validate_python(data)
+                entry.entry_id = doc.id
                 events.append(entry)
 
             # Query 2: Get multi-entry documents (can't filter by nested start field)
@@ -280,11 +287,12 @@ class HistoryMixin(HuckleberryBase):
                 container = FirebaseHealthMultiContainer.model_validate(data)
 
                 # Iterate through batched entries and filter by date
-                for entry in container.data.values():
+                for key, entry in container.data.items():
                     entry_start = entry.start
                     if not (start_timestamp <= entry_start < end_timestamp):
                         continue
 
+                    entry.entry_id = f"{doc.id}/{key}"
                     events.append(entry)
 
         except (GoogleAPICallError, ValidationError) as err:
@@ -330,6 +338,7 @@ class HistoryMixin(HuckleberryBase):
                     continue  # Skip multi-entry docs from this query
 
                 entry = FirebasePumpIntervalData.model_validate(data)
+                entry.entry_id = doc.id
                 events.append(entry)
 
             # Query 2: Get multi-entry documents (can't filter by nested start field)
@@ -343,11 +352,12 @@ class HistoryMixin(HuckleberryBase):
                 container = FirebasePumpMultiContainer.model_validate(data)
 
                 # Iterate through batched entries and filter by date
-                for entry in container.data.values():
+                for key, entry in container.data.items():
                     entry_start = entry.start
                     if not (start_timestamp <= entry_start < end_timestamp):
                         continue
 
+                    entry.entry_id = f"{doc.id}/{key}"
                     events.append(entry)
 
         except (GoogleAPICallError, ValidationError) as err:
@@ -392,6 +402,7 @@ class HistoryMixin(HuckleberryBase):
                     continue
 
                 entry = FirebaseActivityIntervalData.model_validate(data)
+                entry.entry_id = doc.id
                 events.append(entry)
 
             multi_docs = intervals_ref.where(filter=firestore.FieldFilter("multi", "==", True)).stream()
@@ -402,11 +413,12 @@ class HistoryMixin(HuckleberryBase):
                     continue
 
                 container = FirebaseActivityMultiContainer.model_validate(data)
-                for entry in container.data.values():
+                for key, entry in container.data.items():
                     entry_start = entry.start
                     if not (start_timestamp <= entry_start < end_timestamp):
                         continue
 
+                    entry.entry_id = f"{doc.id}/{key}"
                     events.append(entry)
 
         except (GoogleAPICallError, ValidationError) as err:
